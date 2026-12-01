@@ -1,5 +1,6 @@
-import type { ActiveOrder, Contract, FlightPlan, Ship, Voyage } from '../shared/document';
+import type { ActiveOrder, Contract, FlightPlan, Loadout, Ship, Voyage } from '../shared/document';
 import { toggleCargo } from '../features/cargo';
+import { DEFAULT_LOADOUT } from '../features/cargo/model/loadout';
 import { FUEL_CAPACITY, INITIAL_PLAN } from '../features/maneuvers';
 import { acceptOrder } from '../features/orders';
 import { endTime } from '../features/replay';
@@ -8,6 +9,7 @@ export interface Session {
   time: number;
   ship: Ship;
   cargoIds: readonly string[];
+  loadout: Loadout;
   order: ActiveOrder | null;
   plan: FlightPlan;
   credits: number;
@@ -16,8 +18,8 @@ export interface Session {
 }
 
 export const initialSession: Session = {
-  time: 0, ship: { port: 'dawn', fuel: FUEL_CAPACITY }, cargoIds: [], order: null,
-  plan: INITIAL_PLAN, credits: 0, voyages: 0, archive: null,
+  time: 0, ship: { port: 'dawn', fuel: FUEL_CAPACITY }, cargoIds: [], loadout: DEFAULT_LOADOUT,
+  order: null, plan: INITIAL_PLAN, credits: 0, voyages: 0, archive: null,
 };
 
 export function dockAndSettle(session: Session, voyage: Voyage): Session {
@@ -27,6 +29,7 @@ export function dockAndSettle(session: Session, voyage: Voyage): Session {
     time: endTime(voyage),
     ship: { port: docked ? voyage.order.target : voyage.origin, fuel: voyage.frames.at(-1)!.fuel },
     cargoIds: delivered ? session.cargoIds.filter(id => !voyage.order.cargoIds.includes(id)) : session.cargoIds,
+    loadout: session.loadout,
     order: null, plan: INITIAL_PLAN, credits: session.credits + voyage.reward,
     voyages: session.voyages + 1, archive: voyage,
   };

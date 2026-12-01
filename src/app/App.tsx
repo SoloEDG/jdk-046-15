@@ -38,8 +38,9 @@ export function App() {
       </div>
       <aside className="column">
         <OrdersPanel active={session.order} port={session.ship.port} locked={Boolean(flight)}
-          last={session.archive?.result} onAccept={game.accept} onCancel={game.cancel} />
-        <CargoPanel ids={session.cargoIds} order={session.order} locked={Boolean(flight)} onToggle={game.cargo} />
+          last={session.archive?.result} lastVoyage={session.archive} onAccept={game.accept} onCancel={game.cancel} />
+        <CargoPanel ids={session.cargoIds} order={session.order} loadout={session.loadout} locked={Boolean(flight)}
+          onToggle={game.cargo} onLoadout={game.loadout} />
         <ReplayPanel voyage={session.archive} cursor={cursor} playing={game.playing} locked={Boolean(flight)}
           onSeek={game.seek} onPlay={game.play} />
       </aside>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Contract, FlightPlan, Voyage } from '../shared/document';
+import type { Contract, FlightPlan, Loadout, Voyage } from '../shared/document';
 import { shipMass } from '../features/cargo';
+import { strapMass } from '../features/cargo/model/loadout';
 import { choosePlan, simulateVoyage } from '../features/maneuvers';
 import { endTime, playbackTime, startTime } from '../features/replay';
 import { bookOrder, changeCargo, dockAndSettle, initialSession, refuel } from './operations';
@@ -11,10 +12,11 @@ export function useFreight() {
   const [clock, setClock] = useState(0);
   const [cursor, setCursor] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const mass = shipMass(session.cargoIds);
+  const mass = shipMass(session.cargoIds, strapMass(session.loadout));
   const forecast = useMemo(() => session.order ? simulateVoyage({
     id: session.voyages + 1, order: session.order, plan: session.plan,
     cargoIds: session.cargoIds, time: session.time, fuel: session.ship.fuel,
+    loadout: session.loadout,
   }) : null, [session]);
 
   useEffect(() => {
@@ -69,9 +71,10 @@ export function useFreight() {
     accept: (contract: Contract) => edit(current => bookOrder(current, contract)),
     cancel: () => edit(current => ({ ...current, order: null })),
     cargo: (id: string) => edit(current => changeCargo(current, id)),
+    loadout: (loadout: Loadout) => edit(current => ({ ...current, loadout })),
     plan: (plan: FlightPlan) => edit(current => ({ ...current, plan })),
     suggest: () => edit(current => current.order
-      ? { ...current, plan: choosePlan(current.order, current.time, shipMass(current.cargoIds)) } : current),
+      ? { ...current, plan: choosePlan(current.order, current.time, shipMass(current.cargoIds, strapMass(current.loadout)), current.loadout) } : current),
     fuel: () => edit(refuel),
     reset: () => edit(() => initialSession),
     launch: () => {

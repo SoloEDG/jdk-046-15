@@ -11,5 +11,19 @@ export function settleDock(order: ActiveOrder, ids: readonly string[], time: num
 }
 
 export const RESULT_LABEL: Record<FlightResult, string> = {
-  delivered: '已签收', late: '逾期到港', missed: '错过交会', outOfFuel: '燃料不足', incomplete: '货件不齐',
+  delivered: '已签收',
+  late: '错过卸货窗口',
+  missed: '错过交会',
+  outOfFuel: '燃料不足',
+  incomplete: '货件不齐',
+  damaged: '晶体碎裂 · 拒收',
+};
+
+export const RESULT_TONE: Record<FlightResult, 'good' | 'bad' | 'warn' | 'muted'> = {
+  delivered: 'good',
+  late: 'warn',
+  missed: 'bad',
+  outOfFuel: 'bad',
+  incomplete: 'warn',
+  damaged: 'bad',
 };
